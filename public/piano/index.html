@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>First piano songs</title>
-<meta name="claude:search" content="A beginner piano teacher for an iPad propped on a keyboard. It shows real sheet music above a colour-matched piano, lights up the next key, listens through the microphone and waits for the right note. Songs: Meet the notes, Jingle Bells and Happy Birthday, plus free play. Similar to a simple piano learning app.">
+<meta name="claude:search" content="A beginner piano teacher for an iPad propped on a keyboard. It shows real sheet music above a colour-matched piano, lights up the next key, listens through the microphone and waits for the right note. Everyday, birthday, Christmas, Halloween, Easter and dad themes each have their own look and songs, and free play can be saved as a song. Similar to a simple piano learning app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
@@ -38,7 +38,11 @@ h1{font-size:26px;line-height:1.05;font-weight:600;margin:0 auto 0 0}
 #tools{padding:4px 13px 8px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 #tools label{display:flex;align-items:center;gap:8px}
 select{padding:0 12px}
-#who{width:120px;padding:0 12px}
+#who,#sname{width:120px;padding:0 12px}#sname{width:150px}
+#saver{display:flex;gap:8px}
+option{color:#241a2b;background:#fff}
+#garland{height:38px;background:repeat-x center top;flex:none}
+@media(max-height:640px){#garland{display:none}}
 #oct{width:22px;height:22px;min-height:0;accent-color:var(--felt)}
 #note{margin:0 16px 8px;padding:10px 14px;border-radius:14px;background:var(--on);color:var(--onink)}
 @media(max-width:1000px){#songs{order:3;width:100%}}
@@ -46,6 +50,7 @@ select{padding:0 12px}
 </style>
 <header>
   <h1>First piano songs</h1>
+  <select id="theme" aria-label="Theme"></select>
   <div class="row" id="songs" role="group" aria-label="Song"></div>
   <button id="mic"><span id="mict">Turn on microphone</span><i hidden><b></b></i></button>
 </header>
@@ -54,11 +59,14 @@ select{padding:0 12px}
   <select id="part" aria-label="Part to practise"></select>
   <button id="listen">Hear it</button>
   <button id="again">Start over</button>
+  <button id="del" hidden>Delete song</button>
+  <form id="saver" hidden><input id="sname" maxlength="24" autocomplete="off" placeholder="Song name" aria-label="Song name"><button>Save as song</button></form>
   <label id="whol">Birthday name <input id="who" maxlength="14" autocomplete="off" placeholder="friend"></label>
   <select id="sens" aria-label="Microphone sensitivity"><option value="1">Mic: normal</option><option value="4">Mic: high</option><option value="12">Mic: very high</option></select>
   <label><input type="checkbox" id="oct"> Any octave counts</label>
 </div>
 <div id="note" role="status" hidden></div>
+<div id="garland" aria-hidden="true"></div>
 
 <style>
 #sheet{flex:1 1 0;min-height:200px;background:var(--paper);color:#241a2b;position:relative;overflow:hidden;display:flex;flex-direction:column}
@@ -68,6 +76,8 @@ select{padding:0 12px}
 #bar{height:8px;background:#ece5ee}#bar b{display:block;height:100%;width:0;background:var(--felt);transition:width .25s}
 #scr{flex:1 1 0;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 #scr svg{display:block;font-family:Fredoka,"Arial Rounded MT Bold",sans-serif}
+#art{position:absolute;right:16px;top:16px;width:76px;height:76px;pointer-events:none}
+#say{padding-right:104px!important}
 #scr g.n{cursor:pointer}
 #win{position:absolute;inset:0;background:var(--paper);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:16px;overflow:hidden}
 #win h2{font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:600;margin:0}
@@ -80,6 +90,7 @@ select{padding:0 12px}
 <main id="sheet">
   <div id="bar"><b></b></div>
   <div id="say" aria-live="polite"><b></b><span></span></div>
+  <svg id="art" viewBox="0 0 100 100" aria-hidden="true"></svg>
   <div id="scr"></div>
   <div id="win" hidden></div>
 </main>
@@ -106,25 +117,38 @@ select{padding:0 12px}
 <script>
 {
 // Music symbol outlines from the Bravura font (c) Steinberg, SIL Open Font License 1.1
-const G={"clef": "M150 -166Q150 -170 150 -171Q151 -172 153 -174Q186 -204 207 -242Q228 -280 229 -326Q229 -352 222 -377Q215 -401 203 -419Q198 -426 192 -432Q186 -439 182 -439Q178 -439 170 -433Q162 -427 156 -420Q134 -395 125 -361Q116 -328 117 -296Q117 -278 118 -260Q120 -243 122 -230Q123 -227 123 -225Q122 -223 119 -220Q74 -185 38 -140Q2 -95 0 -35Q0 19 36 59Q72 99 146 101Q153 101 160 100Q167 100 173 98Q176 98 178 98Q179 98 179 102Q183 123 186 145Q190 168 190 182Q188 225 167 238Q146 250 126 249Q110 248 102 245Q94 241 94 237Q94 235 97 234Q100 232 107 230Q117 228 125 219Q134 210 134 193Q134 176 124 164Q114 152 96 152Q75 152 64 166Q53 179 53 198Q52 219 68 240Q84 262 129 263Q151 264 178 249Q205 233 208 183Q207 165 204 141Q200 117 196 98Q195 94 196 93Q197 92 201 91Q232 78 250 54Q268 30 268 -4Q268 -44 242 -72Q217 -100 172 -101Q164 -100 163 -102Q161 -103 160 -108ZM188 -377Q198 -377 205 -369Q212 -361 212 -344Q211 -311 189 -284Q168 -257 142 -236Q140 -234 139 -235Q138 -236 137 -240Q136 -248 136 -257Q135 -267 135 -276Q136 -324 152 -350Q169 -377 188 -377ZM144 -105Q146 -100 144 -98Q144 -97 138 -95Q112 -86 96 -65Q81 -44 80 -18Q81 10 93 28Q106 46 126 53Q129 54 132 55Q135 56 137 56Q140 56 141 54Q142 53 142 51Q142 49 140 48Q138 47 136 46Q123 40 115 29Q108 17 107 3Q108 -14 118 -26Q129 -38 147 -44Q152 -45 153 -44Q155 -44 155 -40L175 79Q176 82 175 83Q174 84 170 84Q165 85 159 86Q153 86 147 86Q94 86 63 60Q33 34 32 -8Q31 -26 38 -49Q45 -72 69 -101Q87 -120 102 -134Q116 -146 130 -158Q133 -160 134 -160Q136 -159 136 -156ZM172 -41Q171 -45 172 -46Q173 -47 176 -47Q201 -44 218 -26Q235 -8 236 18Q235 38 225 52Q215 67 198 75Q194 77 193 77Q192 76 192 73Z", "whole": "M86 -50Q46 -50 23 -36Q0 -22 0 -1Q0 20 19 35Q38 49 82 50Q131 50 150 35Q170 21 169 -1Q167 -22 142 -36Q116 -50 86 -50ZM44 -25Q48 -35 57 -38Q66 -42 76 -41Q97 -40 111 -24Q125 -7 126 12Q126 22 121 29Q117 36 107 39Q104 40 101 40Q98 41 95 41Q84 40 74 34Q64 29 57 20Q51 13 47 4Q43 -6 43 -16Q43 -20 44 -25Z", "half": "M39 50Q87 47 103 22Q119 -4 118 -17Q118 -32 107 -41Q96 -50 78 -50Q34 -48 17 -24Q-1 -1 0 17Q0 33 11 41Q22 50 39 50ZM30 35Q24 35 20 32Q16 29 14 26Q13 24 12 22Q12 20 12 18Q15 2 43 -15Q71 -32 88 -34Q94 -34 98 -31Q101 -29 103 -25Q104 -24 105 -22Q106 -20 106 -18Q103 -3 75 15Q47 33 30 35Z", "black": "M39 50Q67 49 92 29Q116 10 118 -17Q118 -32 107 -41Q96 -50 79 -50Q45 -49 23 -30Q1 -10 0 17Q0 32 11 41Q22 50 39 50Z", "t3": "M85 -99Q85 -99 84 -99L81 -100Q80 -100 79 -100Q52 -99 32 -86Q12 -72 10 -56Q10 -45 17 -35Q24 -25 43 -23H45Q58 -24 65 -31Q71 -39 71 -49V-52Q70 -63 65 -66Q60 -69 58 -69Q56 -69 53 -70Q50 -70 50 -74V-76Q51 -81 57 -84Q64 -86 67 -86Q92 -85 98 -74Q105 -64 104 -55V-52Q103 -30 89 -20Q75 -11 55 -10Q52 -10 49 -8Q46 -6 46 -3Q46 0 50 1Q53 2 56 2Q89 3 98 18Q106 32 105 38Q104 69 93 78Q82 86 75 85Q74 85 72 85Q72 85 71 85Q68 85 64 84Q61 83 60 78V76Q60 70 64 64Q68 58 69 50Q69 37 61 29Q54 22 40 21Q39 21 38 21Q37 21 36 22Q31 22 26 25Q20 28 17 32Q12 37 10 43Q8 50 8 56Q9 80 28 90Q46 100 76 100H80Q111 100 135 86Q159 71 160 45V42Q160 34 157 27Q155 20 149 14Q146 9 140 6L131 1L118 -3Q116 -3 116 -3Q114 -4 114 -5Q114 -5 114 -6Q114 -6 114 -7Q114 -8 114 -9Q114 -10 115 -10Q118 -11 122 -12Q125 -12 128 -14Q140 -20 146 -28Q152 -37 152 -50Q150 -78 125 -88Q100 -99 85 -99Z", "t4": "M145 30V-56Q145 -58 144 -61Q143 -63 140 -63Q137 -63 136 -62Q134 -61 132 -59L94 -13Q93 -12 92 -10Q90 -8 90 -4V30H36Q63 4 96 -40Q130 -85 134 -93L134 -94Q134 -97 132 -99Q130 -100 128 -100Q125 -100 116 -100Q107 -100 101 -100Q95 -100 85 -100Q76 -100 72 -100Q70 -100 66 -99Q64 -98 63 -93Q61 -54 42 -20Q23 15 12 29L10 32Q10 32 10 33L9 33Q8 36 8 38Q8 41 10 43Q12 45 16 45H90V70Q90 78 85 81Q80 84 74 84Q70 84 68 86Q65 88 65 92Q65 95 67 97Q68 100 73 100H158Q161 100 164 98Q166 96 166 92Q166 88 163 86Q160 84 157 84Q154 84 150 81Q145 78 145 68V45H174Q180 44 180 37Q180 34 179 32Q177 30 174 30Z", "sharp": "M95 -47Q97 -48 98 -50Q100 -52 100 -54V-82Q100 -84 99 -85Q98 -86 97 -86Q96 -86 96 -86Q95 -86 95 -85Q94 -85 90 -84Q87 -82 85 -82Q83 -82 81 -83Q79 -84 79 -87V-136Q79 -138 78 -139Q76 -140 74 -140Q70 -140 69 -139Q67 -138 67 -136V-84Q67 -80 66 -77Q65 -74 62 -72Q58 -70 50 -66Q42 -64 37 -62Q34 -62 33 -65Q32 -68 32 -70V-118Q32 -120 30 -121Q28 -122 26 -122Q23 -122 22 -121Q20 -120 20 -118V-64Q20 -60 18 -57Q17 -54 15 -53Q13 -52 9 -50Q5 -49 5 -49Q3 -48 1 -46Q0 -44 0 -42V-14Q0 -10 4 -10L4 -11Q5 -11 8 -12Q11 -14 14 -15L14 -15Q17 -15 18 -13Q20 -10 20 -8V32Q20 35 19 37Q18 40 16 41Q13 42 9 43Q5 45 5 45Q3 46 1 48Q0 50 0 52V80Q0 84 4 84L4 83Q5 83 8 82Q11 81 14 80Q15 79 15 79Q17 80 19 82Q20 84 20 86V135Q20 137 22 138Q23 139 25 139Q28 139 30 138Q32 137 32 135V79Q32 75 33 73Q34 71 36 70L60 60Q61 60 61 60L62 60Q64 60 66 63Q67 65 67 67V117Q67 119 69 120Q70 122 72 122Q76 122 78 120Q79 119 79 117V60Q79 58 80 55Q82 52 84 51Q86 50 90 48Q94 47 95 47Q97 46 98 44Q100 42 100 40V12Q100 10 99 9Q98 8 97 8Q96 8 96 8Q95 8 95 9L84 13Q82 13 81 11Q79 9 79 6V-32Q79 -34 81 -38Q82 -42 84 -43ZM67 18Q64 24 54 29Q44 34 37 34Q35 34 34 34Q32 33 32 32Q32 30 31 25Q31 19 31 12Q31 2 31 -6Q32 -15 32 -18Q34 -23 43 -28Q53 -32 61 -33Q63 -33 65 -32Q66 -32 67 -30Q68 -29 68 -22Q69 -16 69 -8Q69 1 68 8Q68 15 67 18Z"};
+const G={"clef": "M150 -166C150 -171 150 -171 153 -174C196 -214 229 -265 229 -326C229 -361 219 -395 203 -419C197 -428 186 -439 182 -439C176 -439 164 -429 156 -420C126 -387 117 -337 117 -296C117 -272 120 -246 122 -230C123 -225 124 -224 119 -220C61 -173 0 -116 0 -35C0 35 48 101 146 101C155 101 165 100 173 98C178 98 178 97 179 102C184 129 190 164 190 182C190 242 150 249 126 249C105 249 94 242 94 237C94 234 98 233 107 230C120 227 134 216 134 193C134 171 120 152 96 152C69 152 53 173 53 198C53 224 68 263 129 263C156 263 208 251 208 183C208 160 200 122 196 98C195 93 196 93 201 91C242 75 268 41 268 -4C268 -56 231 -101 172 -101C162 -101 162 -101 160 -108ZM188 -377C201 -377 212 -366 212 -344C212 -300 174 -264 142 -236C140 -234 138 -234 137 -240C136 -250 135 -264 135 -276C135 -339 164 -377 188 -377ZM144 -105C146 -97 146 -98 138 -95C103 -83 80 -52 80 -18C80 18 99 44 126 53C130 54 134 56 137 56C140 56 142 54 142 51C142 48 139 47 136 46C119 39 107 22 107 3C107 -20 123 -37 147 -44C154 -45 154 -45 155 -40L175 79C176 83 176 83 170 84C163 86 155 86 147 86C77 86 32 48 32 -8C32 -32 36 -63 69 -101C93 -128 112 -142 130 -158C134 -161 135 -160 136 -156ZM172 -41C171 -46 172 -47 176 -47C209 -44 236 -17 236 18C236 44 220 64 198 75C193 78 192 78 192 73Z", "whole": "M86 -50C33 -50 0 -28 0 -1C0 26 23 50 82 50C148 50 169 27 169 -1C169 -29 124 -50 86 -50ZM44 -25C49 -39 64 -41 76 -41C104 -41 126 -12 126 12C126 25 120 36 107 39C103 40 99 41 95 41C80 41 66 31 57 20C49 11 43 -3 43 -16C43 -19 44 -22 44 -25Z", "half": "M39 50C105 50 118 -4 118 -17C118 -37 102 -50 78 -50C19 -50 0 -4 0 17C0 38 17 50 39 50ZM30 35C22 35 17 30 14 26C13 23 12 20 12 18C12 -2 70 -34 88 -34C96 -34 100 -30 103 -25C104 -23 106 -20 106 -18C106 0 49 35 30 35Z", "black": "M39 50C74 50 118 17 118 -17C118 -37 102 -50 79 -50C35 -50 0 -18 0 17C0 38 17 50 39 50Z", "t3": "M85 -99C85 -99 84 -99 84 -99L81 -100C80 -100 80 -100 79 -100C45 -100 10 -77 10 -56C10 -42 18 -25 43 -23H45C62 -23 71 -36 71 -49V-52C70 -67 60 -68 58 -69C56 -70 50 -69 50 -74V-76C51 -83 63 -86 67 -86C101 -86 104 -65 104 -55V-52C104 -23 80 -11 55 -10C51 -10 46 -8 46 -3C46 2 52 2 56 2C102 2 105 33 105 38C105 80 84 85 75 85C73 85 72 85 71 85C68 84 60 84 60 78V76C60 68 69 62 69 50C69 33 58 21 40 21C39 21 38 21 36 22C29 23 22 27 17 32C10 38 8 48 8 56C9 88 37 100 76 100H80C120 100 160 80 160 45V42C160 30 157 23 149 14C147 11 144 8 140 6L131 1L118 -3C116 -3 115 -3 114 -5C114 -6 114 -6 114 -7C114 -8 114 -10 115 -10C120 -12 124 -12 128 -14C144 -22 152 -32 152 -50C152 -87 102 -98 85 -99Z", "t4": "M145 30V-56C145 -59 144 -63 140 -63C136 -63 134 -62 132 -59L94 -13C92 -11 90 -9 90 -4V30H36C68 2 132 -88 134 -93L134 -94C134 -98 131 -100 128 -100C124 -100 108 -100 101 -100C94 -100 76 -100 72 -100C69 -100 63 -99 63 -93C63 -43 24 12 12 29L10 32C10 32 10 33 10 33L9 33C8 35 8 37 8 38C8 42 11 45 16 45H90V70C90 81 82 84 74 84C68 84 65 88 65 92C65 96 67 100 73 100H158C162 100 166 97 166 92C166 86 161 84 157 84C153 84 145 81 145 68V45H174C178 45 180 42 180 37C180 32 178 30 174 30Z", "sharp": "M95 -47C98 -48 100 -52 100 -54V-82C100 -84 98 -86 97 -86C96 -86 96 -86 95 -85C95 -85 87 -82 85 -82C82 -82 79 -84 79 -87V-136C79 -138 77 -140 74 -140C70 -140 67 -138 67 -136V-84C67 -80 66 -74 62 -72C57 -69 44 -64 37 -62C33 -62 32 -67 32 -70V-118C32 -120 29 -122 26 -122C22 -122 20 -120 20 -118V-64C20 -58 18 -54 15 -53C13 -52 5 -49 5 -49C2 -48 0 -45 0 -42V-14C0 -12 1 -10 4 -10L4 -11C5 -11 11 -13 14 -15L14 -15C18 -15 20 -11 20 -8V32C20 36 18 40 16 41C13 42 5 45 5 45C2 46 0 49 0 52V80C0 82 1 84 4 84L4 83C5 83 10 81 14 80C14 79 15 79 15 79C18 79 20 84 20 86V135C20 137 22 139 25 139C29 139 32 137 32 135V79C32 74 34 71 36 70L60 60C60 60 61 60 61 60L62 60C65 60 67 65 67 67V117C67 120 70 122 72 122C77 122 79 120 79 117V60C79 57 81 52 84 51C86 50 95 47 95 47C98 46 100 42 100 40V12C100 10 98 8 97 8C96 8 96 8 95 9L84 13C82 13 79 10 79 6V-32C79 -34 81 -42 84 -43ZM67 18C65 26 46 34 37 34C34 34 32 33 32 32C31 30 31 22 31 12C31 0 31 -14 32 -18C33 -24 51 -33 61 -33C64 -33 66 -32 67 -30C68 -28 69 -18 69 -8C69 3 68 14 67 18Z", "natural": "M56 -72C56 -72 55 -72 55 -72C55 -72 29 -63 19 -63C16 -63 15 -63 15 -65V-132C15 -134 12 -136 10 -136H5C2 -136 0 -134 0 -132V74C0 77 1 78 4 78L4 78C5 78 6 78 6 77C12 75 34 65 46 65C50 65 52 66 52 70V129C52 132 54 134 57 134H62C65 134 67 132 67 129V-72C67 -74 66 -75 64 -75C64 -75 63 -75 62 -74ZM15 -16C15 -21 39 -32 49 -32C51 -32 52 -31 52 -30V12C52 19 30 28 20 28C17 28 15 27 15 26Z", "fu": "M95 316C95 316 106 278 106 247C106 197 85 150 60 110C39 78 22 44 16 5C15 -1 12 -4 8 -4C3 -4 0 -2 0 2V98C26 103 64 157 79 191C85 205 88 228 88 251C88 269 86 288 79 306C78 308 78 310 78 312C78 318 82 322 84 324C86 325 93 323 95 316Z", "fd": "M96 -304C102 -287 104 -267 104 -249C104 -226 94 -192 88 -178C74 -145 54 -112 0 -94V0C0 4 3 6 6 6C10 6 15 3 16 -3C23 -41 52 -76 73 -108C98 -147 122 -195 122 -245C122 -276 114 -304 111 -317C110 -322 108 -323 105 -323C99 -323 92 -316 96 -304Z"};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('fps.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('fps.'+k,JSON.stringify(v))}catch{}}};
 
 /* ---------- Songs. "note length finger syllable"; | is a bar line, / starts a new practice part.
    Lengths are in quarter-note beats. To add a song, add an entry here. ---------- */
 const SONGS=[
- {id:'meet',name:'Meet the notes',beats:4,bpm:76,tune:'C4 1 1 C|D4 1 2 D|E4 1 3 E|F4 1 4 F||G4 2 5 G|G4 2 5 G||/G4 1 5 G|F4 1 4 F|E4 1 3 E|D4 1 2 D||C4 4 1 C'},
- {id:'jingle',name:'Jingle Bells',beats:4,bpm:112,tune:'E4 1 3 Jin-|E4 1 3 gle|E4 2 3 bells||E4 1 3 Jin-|E4 1 3 gle|E4 2 3 bells||E4 1 3 Jin-|G4 1 5 gle|C4 1 1 all|D4 1 2 the||E4 4 3 way||/F4 1 4 Oh|F4 1 4 what|F4 1 4 fun|F4 1 4 it||F4 1 4 is|E4 1 3 to|E4 1 3 ride|E4 .5 3 in|E4 .5 3 a||E4 1 3 one-|D4 1 2 horse|D4 1 2 o-|E4 1 3 pen||D4 2 2 sleigh|G4 2 5 hey||/E4 1 3 Jin-|E4 1 3 gle|E4 2 3 bells||E4 1 3 Jin-|E4 1 3 gle|E4 2 3 bells||E4 1 3 Jin-|G4 1 5 gle|C4 1 1 all|D4 1 2 the||E4 4 3 way||/F4 1 4 Oh|F4 1 4 what|F4 1 4 fun|F4 1 4 it||F4 1 4 is|E4 1 3 to|E4 1 3 ride|E4 .5 3 in|E4 .5 3 a||G4 1 5 one-|G4 1 5 horse|F4 1 4 o-|D4 1 2 pen||C4 4 1 sleigh'},
- {id:'bday',name:'Happy Birthday',beats:3,bpm:92,tune:'G4 .5 1 Hap-|G4 .5 1 py||A4 1 2 birth-|G4 1 1 day|C5 1 4 to||B4 2 3 you|/G4 .5 1 Hap-|G4 .5 1 py||A4 1 2 birth-|G4 1 1 day|D5 1 5 to||C5 2 4 you|/G4 .5 1 Hap-|G4 .5 1 py||G5 1 5 birth-|E5 1 3 day|C5 1 1 dear||B4 1 2 @|A4 1 1 ~|/F5 .5 5 Hap-|F5 .5 5 py||E5 1 4 birth-|C5 1 2 day|D5 1 3 to||C5 2 2 you'},
+ {theme:'day',id:'meet',name:'Meet the notes',beats:4,bpm:76,tune:'C4 1 1 C|D4 1 2 D|E4 1 3 E|F4 1 4 F||G4 2 5 G|G4 2 5 G||/G4 1 5 G|F4 1 4 F|E4 1 3 E|D4 1 2 D||C4 4 1 C'},
+ {theme:'day',id:'twinkle',name:'Twinkle Twinkle',beats:4,bpm:92,tune:'C4 1 1 Twin-|C4 1 1 kle|G4 1 4 twin-|G4 1 4 kle||A4 1 5 lit-|A4 1 5 tle|G4 2 4 star||F4 1 4 how|F4 1 4 I|E4 1 3 won-|E4 1 3 der||D4 1 2 what|D4 1 2 you|C4 2 1 are||/G4 1 5 Up|G4 1 5 a-|F4 1 4 bove|F4 1 4 the||E4 1 3 world|E4 1 3 so|D4 2 2 high||G4 1 5 like|G4 1 5 a|F4 1 4 dia-|F4 1 4 mond||E4 1 3 in|E4 1 3 the|D4 2 2 sky||/C4 1 1 Twin-|C4 1 1 kle|G4 1 4 twin-|G4 1 4 kle||A4 1 5 lit-|A4 1 5 tle|G4 2 4 star||F4 1 4 how|F4 1 4 I|E4 1 3 won-|E4 1 3 der||D4 1 2 what|D4 1 2 you|C4 2 1 are'},
+ {theme:'bday',id:'bday',name:'Happy Birthday',beats:3,bpm:92,tune:'G4 .5 1 Hap-|G4 .5 1 py||A4 1 2 birth-|G4 1 1 day|C5 1 4 to||B4 2 3 you|/G4 .5 1 Hap-|G4 .5 1 py||A4 1 2 birth-|G4 1 1 day|D5 1 5 to||C5 2 4 you|/G4 .5 1 Hap-|G4 .5 1 py||G5 1 5 birth-|E5 1 3 day|C5 1 1 dear||B4 1 2 @|A4 1 1 ~|/F5 .5 5 Hap-|F5 .5 5 py||E5 1 4 birth-|C5 1 2 day|D5 1 3 to||C5 2 2 you'},
+ {theme:'xmas',id:'jingle',name:'Jingle Bells',beats:4,bpm:112,tune:'E4 1 3 Jin-|E4 1 3 gle|E4 2 3 bells||E4 1 3 Jin-|E4 1 3 gle|E4 2 3 bells||E4 1 3 Jin-|G4 1 5 gle|C4 1 1 all|D4 1 2 the||E4 4 3 way||/F4 1 4 Oh|F4 1 4 what|F4 1 4 fun|F4 1 4 it||F4 1 4 is|E4 1 3 to|E4 1 3 ride|E4 .5 3 in|E4 .5 3 a||E4 1 3 one-|D4 1 2 horse|D4 1 2 o-|E4 1 3 pen||D4 2 2 sleigh|G4 2 5 hey||/E4 1 3 Jin-|E4 1 3 gle|E4 2 3 bells||E4 1 3 Jin-|E4 1 3 gle|E4 2 3 bells||E4 1 3 Jin-|G4 1 5 gle|C4 1 1 all|D4 1 2 the||E4 4 3 way||/F4 1 4 Oh|F4 1 4 what|F4 1 4 fun|F4 1 4 it||F4 1 4 is|E4 1 3 to|E4 1 3 ride|E4 .5 3 in|E4 .5 3 a||G4 1 5 one-|G4 1 5 horse|F4 1 4 o-|D4 1 2 pen||C4 4 1 sleigh'},
+ {theme:'xmas',id:'joy',name:'Joy to the World',beats:4,bpm:104,tune:'C5 2 5 Joy|B4 1.5 4 to|A4 .5 3 the||G4 3 2 world|F4 1 1 the||E4 2 3 Lord|D4 2 2 is||C4 3 1 come|/G4 1 1 Let||A4 3 2 earth|A4 1 2 re-||B4 3 3 ceive|B4 1 3 her||C5 4 4 King'},
+ {theme:'spook',id:'stairs',name:'The Creaky Stairs',beats:4,bpm:84,tune:'A4 1 1 Up|B4 1 2 the|C5 1 3 crea-|D5 1 4 ky||E5 2 5 stairs|E5 2 5 creak||/D5 1 4 some-|C5 1 3 thing|B4 1 2 tip-|C5 1 3 toes||A4 4 1 near||/E5 1 5 Who|E5 1 5 goes|D5 2 4 there||C5 1 3 just|C5 1 3 the|B4 2 2 cat||A4 4 1 boo'},
+ {theme:'spook',id:'king',name:'Mountain King',beats:4,bpm:88,tune:'A4 .5 1|B4 .5 2|C5 .5 3|D5 .5 4|E5 .5 5|C5 .5 3|E5 1 5||/D#5 .5 4|B4 .5 2|D#5 1 4|D5 .5 4|A#4 .5 2|D5 1 4||/A4 .5 1|B4 .5 2|C5 .5 3|D5 .5 4|E5 .5 5|C5 .5 1|E5 .5 2|A5 .5 5||G5 .5 4|E5 .5 2|C5 .5 1|E5 .5 2|G5 2 4'},
+ {theme:'egg',id:'buns',name:'Hot Cross Buns',beats:4,bpm:88,tune:'E4 1 3 Hot|D4 1 2 cross|C4 2 1 buns||E4 1 3 Hot|D4 1 2 cross|C4 2 1 buns||/C4 .5 1 One|C4 .5 1 a|C4 .5 1 pen-|C4 .5 1 ny|D4 .5 2 two|D4 .5 2 a|D4 .5 2 pen-|D4 .5 2 ny||E4 1 3 Hot|D4 1 2 cross|C4 2 1 buns'},
+ {theme:'egg',id:'lamb',name:'Mary Had a Little Lamb',beats:4,bpm:100,tune:'E4 1 3 Ma-|D4 1 2 ry|C4 1 1 had|D4 1 2 a||E4 1 3 lit-|E4 1 3 tle|E4 2 3 lamb||D4 1 2 lit-|D4 1 2 tle|D4 2 2 lamb||E4 1 3 lit-|G4 1 5 tle|G4 2 5 lamb||/E4 1 3 Ma-|D4 1 2 ry|C4 1 1 had|D4 1 2 a||E4 1 3 lit-|E4 1 3 tle|E4 1 3 lamb|E4 1 3 its||D4 1 2 fleece|D4 1 2 was|E4 1 3 white|D4 1 2 as||C4 4 1 snow'},
+ // Dad mode: two original tunes written for this page
+ {theme:'dad',id:'orbit',name:'Slow Orbit',beats:4,bpm:66,tune:'E5 3 5|D5 1 4||B4 4 2||C5 1.5 3|A4 .5 1|G4 2 1||A4 4 2||/D5 3 5|C5 1 4||A4 4 2||G4 1 1|B4 1 3|D5 1.5 5|B4 .5 3||A4 4 2'},
+ {theme:'dad',id:'dusty',name:'Dusty Highway',beats:4,bpm:104,tune:'G4 .5 1|A4 .5 2|C5 1 4|D5 1 5|C5 1 4||E5 1.5 5|D5 .5 4|C5 2 3||A4 .5 1|C5 .5 3|A4 1 1|G4 2 1||/G4 .5 1|A4 .5 2|C5 1 1|D5 1 2|E5 1 3||G5 1.5 5|E5 .5 3|D5 2 2||C5 1 3|A4 1 1|B4 1 2|D5 1 4||C5 4 3'},
  {id:'free',name:'Free play'}];
 const L='CDEFGAB',SEMI=[0,2,4,5,7,9,11],NAMES=['C','C sharp','D','D sharp','E','F','F sharp','G','G sharp','A','A sharp','B'];
-const midi=s=>12*(+s.slice(-1)+1)+SEMI[L.indexOf(s[0])];
+const midi=s=>12*(+s.slice(-1)+1)+SEMI[L.indexOf(s[0])]+(s[1]==='#');
 const di=m=>{const p=m%12;let i=6;while(SEMI[i]>p)i--;return{i,sharp:SEMI[i]!==p,d:(Math.floor(m/12)-1)*7+i}};
 const nm=m=>NAMES[m%12],col=m=>`var(--n${di(m).i})`;
 for(const s of SONGS)if(s.tune){s.notes=[];s.parts=[0];
  for(const t of s.tune.split('|')){if(!t){s.notes.at(-1).bar=1;continue}
   let x=t;if(x[0]==='/'){x=x.slice(1);s.parts.push(s.notes.length)}
   const[a,b,f,...w]=x.split(' ');s.notes.push({m:midi(a),b:+b,f:+f,w:w.join(' ')})}}
+/* Songs saved from Free play live only in this browser: {id,name,theme,bpm,n:[[key,length],...]} */
+let mine=store.get('mine',[]);
+const own=o=>({id:o.id,name:o.name,theme:o.theme,bpm:o.bpm,mine:1,notes:o.n.map(([m,b])=>({m,b,f:0,w:''})),parts:o.n.map((_,j)=>j).filter(j=>j%8===0&&(j===0||o.n.length-j>2))});
+const all=()=>[...SONGS.slice(0,-1),...mine.map(own),SONGS.at(-1)];
 
 const HELP=[['full','Full help'],['some','Less help'],['read','Just read']];
 let song,notes=[],i=0,a=0,z=0,help=store.get('help','full'),anyOct=store.get('oct',false),
@@ -142,7 +166,7 @@ function paintKeys(){const show=!playing&&song.notes&&i<=z&&(help!=='read'||hint
  for(const k of $('keys').children){const m=+k.dataset.m,nx=t&&t.m===m;
   k.classList.toggle('next',!!nx);k.classList.toggle('then',!!n2&&n2.m===m&&!nx);
   const lab=k.classList.contains('w')?(m===60?'<small>Middle C</small>':'')+(help==='read'&&!hint&&song.notes?'':`<span>${L[di(m).i]}</span>`):'';
-  k.innerHTML=(nx?`<span class="f">${t.f}</span>`:'')+lab}}
+  k.innerHTML=(nx?`<span class="f">${t.f||''}</span>`:'')+lab}}
 const tm={};
 function flash(m,c,ms=380){const k=key(m);if(!k)return;k.classList.remove('good','bad');k.classList.add(c);clearTimeout(tm[m]);tm[m]=setTimeout(()=>k.classList.remove(c),ms)}
 
@@ -150,20 +174,24 @@ function flash(m,c,ms=380){const k=key(m);if(!k)return;k.classList.remove('good'
 let sp=20,xs=[];
 function draw(){const H=$('scr').clientHeight||240,W=$('scr').clientWidth;sp=Math.max(9,Math.min(38,H/11,W/19));
  const off=(H-sp*11)/2,top=off+sp*3.1,bot=top+4*sp,y=m=>bot-(di(m).d-30)*sp/2,free=!song.notes;
- const list=free?freeN.map(m=>({m,b:1,w:''})):notes;
+ const list=free?freeN.map(n=>({m:n.m,b:1,w:''})):notes;
  const g=(n,x,yy,f,s=1)=>`<path transform="translate(${x} ${yy}) scale(${sp/100*s})" d="${G[n]}" fill="${f}"/>`;
- let x=sp*(free?5:7.4),o='',bars='';xs=[];let bs=null;
- list.forEach((n,j)=>{xs[j]=x;const w=sp*({.5:3,1:3.9,2:5.6,4:8}[n.b]);
-  const d=di(n.m),yy=y(n.m),up=d.d<34,out=!free&&(j<a||j>z),done=!free&&j<i&&!out,c=help==='read'?'#241a2b':col(n.m);
+ let x=sp*(free?5:7.4),o='',bars='';xs=[];let bs=null,acc={},pos=0;
+ // join two half-beat notes only when they share one beat of one bar; a pair shares its stem direction
+ const pair={};if(!free)list.forEach((n,j)=>{const q=list[j+1];if(n.b===.5&&pos%1===0&&!n.bar&&q?.b===.5)pair[j]=pair[j+1]=di(n.m).d+di(q.m).d<68;pos=n.bar?0:pos+n.b});
+ list.forEach((n,j)=>{xs[j]=x;const w=sp*({.5:3,1:3.9,1.5:4.7,2:5.6,3:6.8,4:8}[n.b])+(di(n.m).sharp?sp*.5:0);
+  const d=di(n.m),yy=y(n.m),up=pair[j]??d.d<34,out=!free&&(j<a||j>z),done=!free&&j<i&&!out,c=help==='read'?'#241a2b':col(n.m);
   let s='';
   if(d.d<=28)s+=`<path d="M${x-sp*1.05} ${bot+sp}h${sp*2.1}" stroke="#241a2b" stroke-width="${sp*.14}"/>`;
   if(d.d>=40)for(let q=40;q<=d.d;q+=2)s+=`<path d="M${x-sp*1.05} ${bot-(q-30)*sp/2}h${sp*2.1}" stroke="#241a2b" stroke-width="${sp*.14}"/>`;
   const hw=n.b===4?.844:.59;
   if(n.b<4){const sx=x+(up?1:-1)*(hw-.06)*sp,e=yy+(up?-1:1)*3.4*sp;s+=`<path d="M${sx} ${yy+(up?-.15:.15)*sp}V${e}" stroke="${c}" stroke-width="${sp*.13}"/>`;
-   if(n.b===.5){if(bs){s+=`<path d="M${bs[0]} ${bs[1]}L${sx} ${e}v${(up?1:-1)*sp*.45}L${bs[0]} ${bs[1]+(up?1:-1)*sp*.45}z" fill="${c}"/>`;bs=null}else bs=[sx-sp*.06,e]}}
+   if(n.b===.5){if(bs){s+=`<path d="M${bs[0]} ${bs[1]}L${sx} ${e}v${(up?1:-1)*sp*.45}L${bs[0]} ${bs[1]+(up?1:-1)*sp*.45}z" fill="${c}"/>`;bs=null}else if(j in pair)bs=[sx-sp*.06,e];else s+=g(up?'fu':'fd',sx-sp*.06,e,c)}}
+  if(n.b===1.5||n.b===3)s+=`<circle cx="${x+sp*(hw+.5)}" cy="${yy-(d.d%2===0?sp*.5:0)}" r="${sp*.2}" fill="${c}"/>`;
   if(n.b>=2)s+=`<ellipse cx="${x}" cy="${yy}" rx="${sp*(hw-.1)}" ry="${sp*.42}" fill="#fffefa"/>`;
   s+=n.b>=2&&help==='full'?`<ellipse cx="${x}" cy="${yy}" rx="${sp*(hw+.02)}" ry="${sp*.5}" transform="rotate(${n.b===4?0:-16} ${x} ${yy})" fill="#fffefa" stroke="${c}" stroke-width="${sp*.13}"/>`:g(n.b===4?'whole':n.b===2?'half':'black',x-hw*sp,yy,c);
-  if(d.sharp)s+=g('sharp',x-1.75*sp,yy,c);
+  if(d.sharp){s+=g('sharp',x-1.75*sp,yy,c);acc[d.d]=1}else if(acc[d.d]){s+=g('natural',x-1.5*sp,yy,c);acc[d.d]=0}
+  if(n.bar)acc={};
   if(help==='full')s+=`<text x="${x}" y="${yy+sp*.29}" text-anchor="middle" font-size="${sp*(n.b>=2?.76:.82)}" font-weight="600" fill="${n.b>=2?c:'#fff'}">${L[d.i]}</text>`;
   const word=n.w==='@'?(store.get('who','')||'friend'):n.w==='~'?'~':n.w;
   if(word)s+=`<text x="${x}" y="${bot+sp*3.1}" text-anchor="middle" font-size="${Math.max(14,sp*.95)}" font-weight="${j===i?600:400}" fill="${j===i?'#241a2b':'#5d5265'}">${esc(word==='~'?'':word)}</text>`;
@@ -172,7 +200,7 @@ function draw(){const H=$('scr').clientHeight||240,W=$('scr').clientWidth;sp=Mat
   if(n.bar&&j<list.length-1){bars+=`<path d="M${x-sp*1.5} ${top}V${bot}" stroke="#241a2b" stroke-width="${sp*.12}"/>`;x+=sp*.7}});
  const end=x-sp*.8,total=Math.max(W,end+(free?sp:W*.55));
  let r='';for(let q=0;q<5;q++)r+=`<path d="M${sp*.6} ${top+q*sp}H${free?total:end}" stroke="#7d7384" stroke-width="${sp*.08}"/>`;
- if(!free)r+=`<path d="M${end-sp*.7} ${top}V${bot}" stroke="#241a2b" stroke-width="${sp*.12}"/><path d="M${end-sp*.2} ${top}V${bot}" stroke="#241a2b" stroke-width="${sp*.4}"/>`+g('t'+song.beats,sp*4.1,top+sp,'#241a2b')+g('t4',sp*4,top+3*sp,'#241a2b');
+ if(!free)r+=`<path d="M${end-sp*.7} ${top}V${bot}" stroke="#241a2b" stroke-width="${sp*.12}"/><path d="M${end-sp*.2} ${top}V${bot}" stroke="#241a2b" stroke-width="${sp*.4}"/>`+(song.beats?g('t'+song.beats,sp*4.1,top+sp,'#241a2b')+g('t4',sp*4,top+3*sp,'#241a2b'):'');
  r+=g('clef',sp*1.1,bot-sp,'#241a2b');
  let hl='',gh='';const cx=xs[i];
  if(!free&&cx!=null&&i<=z){const c=notes[i].m;hl=`<rect x="${cx-sp*1.4}" y="${off+sp*.3}" width="${sp*2.8}" height="${sp*10.4}" rx="${sp*.7}" fill="${help==='read'?'#ffe58f':col(c)}" opacity="${help==='read'?.6:.16}"/>`;
@@ -185,10 +213,10 @@ function follow(jump){const s=$('scr'),t=song.notes?(xs[Math.min(i,z)]||0)-s.cli
 /* ---------- What to do now ---------- */
 function say(){const B=$('say').children[0],S=$('say').children[1];let b,s='';
  if(playing){b='Listen and watch';s='Your turn after this'}
- else if(!song.notes){const m=freeN.at(-1);b=m==null?'Play any key':nm(m);s=msg||(m==null?'It shows up here as written music':'')}
+ else if(!song.notes){const m=freeN.at(-1)?.m;b=m==null?'Play any key':nm(m);s=msg||(m==null?'It shows up here as written music, and you can save it as a song':'')}
  else if(i<=z){const n=notes[i];let r=1;while(i+r<=z&&notes[i+r].m===n.m)r++;
   if(help==='read'&&!hint){b='Which key is this?';s='Read the marked note'}
-  else{b='Play '+nm(n.m)+(r>1?`, ${r} times`:'');s='Right hand, finger '+n.f}
+  else{b='Play '+nm(n.m)+(r>1?`, ${r} times`:'');s=n.f?'Right hand, finger '+n.f:''}
   if(msg)s=msg}
  else b='';
  B.textContent=b;S.textContent=s;
@@ -199,7 +227,7 @@ function armHint(){clearTimeout(hintT);if(help==='read'&&song.notes&&!hint&&!pla
 /* ---------- A note was played (mic or touch) ---------- */
 function hit(m,src){
  if(playing)return;
- if(!song.notes){flash(m,'good');msg=m<LO?'That one is left of the keys on screen':m>HI?'That one is right of the keys on screen':'';if(m>=57&&m<=HI){freeN.push(m);if(freeN.length>40)freeN.shift()}else{$('say').children[0].textContent=nm(m)}render();return}
+ if(!song.notes){flash(m,'good');msg=m<LO?'That one is left of the keys on screen':m>HI?'That one is right of the keys on screen':'';if(m>=LO&&m<=HI){freeN.push({m,t:performance.now()});if(freeN.length>120)freeN.shift()}render();$('saver').hidden=freeN.length<3;return}
  if(i>z)return;
  const n=notes[i],now=performance.now();
  if(m===n.m||anyOct&&m%12===n.m%12){flash(n.m,'good');lastOk=now;lastOkM=m;i++;ghost=null;hint=false;msg='';if(i>z){render();setTimeout(win,650)}else render();return}
@@ -212,7 +240,7 @@ function hit(m,src){
 function win(){if(i<=z||!song.notes)return;const t=z-a+1,g=notes.slice(a,z+1).filter(n=>!n.miss).length,whole=t===notes.length,hi=HELP.findIndex(h=>h[0]===help);
  const C=[0,1,2,3,4,5,6,0,1,2,3,4,5,6];
  $('win').innerHTML=C.map((c,j)=>`<svg class="c" viewBox="0 0 118 100" style="left:${(j*7.3+2)%97}%;animation-delay:${j*37%11/10}s"><path transform="translate(0 50)" d="${G.black}" fill="var(--n${c})"/></svg>`).join('')+
- `<h2>${whole?'You played '+song.name+'!':'You played that part!'}</h2><p>${g===t?`All ${t} notes right first time`:`${g} of ${t} notes right first time`}</p><div>${hi<2?`<button data-w="less">Try with less help</button>`:''}<button data-w="again">Play again</button>${whole?'':'<button data-w="all">Whole song</button>'}</div>`;
+ `<h2>${whole?'You played '+esc(song.name)+'!':'You played that part!'}</h2><p>${g===t?`All ${t} notes right first time`:`${g} of ${t} notes right first time`}</p><div>${hi<2?`<button data-w="less">Try with less help</button>`:''}<button data-w="again">Play again</button>${whole?'':'<button data-w="all">Whole song</button>'}</div>`;
  $('win').hidden=false}
 $('win').onclick=e=>{const w=e.target.dataset.w;if(!w)return;
  if(w==='less')setHelp(HELP[HELP.findIndex(h=>h[0]===help)+1][0]);if(w==='all'){$('part').value='all';setPart()}else restart()};
@@ -275,13 +303,50 @@ $('mic').onclick=()=>stream?micOff():micOn();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing){stop();i=a;render()}if(stream)micOff()}});
 
 /* ---------- Controls ---------- */
-const seg=(el,items,cur)=>{$(el).innerHTML=items.map(([v,t])=>`<button data-v="${v}" class="${v===cur?'on':''}" aria-pressed="${v===cur}">${t}</button>`).join('')};
-function restart(){stop();i=a;notes.forEach(n=>delete n.miss);ghost=null;hint=false;msg='';freeN=[];$('win').hidden=true;render()}
+const seg=(el,items,cur)=>{$(el).innerHTML=items.map(([v,t])=>`<button data-v="${esc(v)}" class="${v===cur?'on':''}" aria-pressed="${v===cur}">${esc(t)}</button>`).join('')};
+function restart(){stop();i=a;notes.forEach(n=>delete n.miss);ghost=null;hint=false;msg='';freeN=[];$('win').hidden=true;$('saver').hidden=true;render()}
 function setPart(){const v=$('part').value,p=song.parts;if(v==='all'){a=0;z=notes.length-1}else{a=p[+v];z=(p[+v+1]??notes.length)-1}restart()}
-function setSong(id){stop();song=SONGS.find(s=>s.id===id)||SONGS[2];store.set('song',song.id);notes=song.notes||[];seg('songs',SONGS.map(s=>[s.id,s.name]),song.id);
+function setSong(id){stop();song=all().find(s=>s.id===id)||all().find(s=>s.theme===theme);store.set('song',song.id);notes=song.notes||[];seg('songs',all().filter(s=>!s.theme||s.theme===theme).map(s=>[s.id,s.name]),song.id);$('del').hidden=!song.mine;$('del').textContent='Delete song';
  const f=!song.notes;$('part').hidden=$('listen').hidden=f;$('whol').hidden=song.id!=='bday';$('again').textContent=f?'Clear':'Start over';
  if(f){a=i=0;z=-1;restart()}else{$('part').innerHTML='<option value="all">Whole song</option>'+song.parts.map((p,j)=>`<option value="${j}">Part ${j+1}</option>`).join('');setPart()}}
 function setHelp(h){help=h;store.set('help',h);seg('help',HELP,h);hint=false;render()}
+/* ---------- Themes: colours, a garland, a picture and their own songs ---------- */
+const V=(bg,ink,chip,on,onink,felt)=>({bg,ink,chip,on,onink,felt});
+const THEMES={
+ day:{name:'Everyday',v:V('#8fd3f4','#12304a','#c9eafb','#12304a','#fff','#c4203b'),c:['#fff','#ffe066','#fff','#ff9aa2'],
+  p:c=>`<path d="M-15 25a7 7 0 0 1 3-13 10 10 0 0 1 19-2 8 8 0 0 1 7 15z" fill="${c}"/>`,
+  art:'<g stroke="#f5a300" stroke-width="7" stroke-linecap="round"><path d="M50 6v10M50 84v10M6 50h10M84 50h10M19 19l7 7M74 74l7 7M81 19l-7 7M26 74l-7 7"/></g><circle cx="50" cy="50" r="27" fill="#ffd23f"/><path d="M38 54q12 14 24 0" fill="none" stroke="#7a4b00" stroke-width="4" stroke-linecap="round"/><circle cx="41" cy="45" r="3.5" fill="#7a4b00"/><circle cx="59" cy="45" r="3.5" fill="#7a4b00"/>'},
+ bday:{name:'Birthday',v:V('','','','','',''),c:['#c4203b','#0b848b','#5a48d4','#d95f02'],
+  p:c=>`<path d="M-15 3h30L0 30z" fill="${c}"/>`,
+  art:'<g fill="#ffb01f"><path d="M30 6q8 10 0 15q-8-5 0-15M50 2q8 10 0 15q-8-5 0-15M70 6q8 10 0 15q-8-5 0-15"/></g><path d="M27 23h6v20h-6zM47 19h6v24h-6zM67 23h6v20h-6z" fill="#5a48d4"/><rect x="14" y="41" width="72" height="47" rx="8" fill="#f7a8c4"/><path d="M14 49q0-8 8-8h56q8 0 8 8v9q-6 9-12 0t-12 0-12 0-12 0-12 0-12 0z" fill="#fff4f8"/><path d="M14 74h72v6H14z" fill="#c4203b"/><rect x="6" y="88" width="88" height="6" rx="3" fill="#b9afbd"/>'},
+ xmas:{name:'Christmas',v:V('#14532f','#fff','#2c7049','#fff','#14532f','#c4203b'),c:['#ff5a5f','#ffd23f','#5ec8ff','#ff9f43'],
+  p:c=>`<rect x="-4" y="3" width="8" height="7" fill="#0a2e19"/><path d="M-7 10h14q4 11-7 20q-11-9-7-20z" fill="${c}"/><path d="M-3 13q-2 6 1 10" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`,
+  art:'<rect x="43" y="82" width="14" height="14" fill="#7a4a22"/><path d="M50 12L74 42H62L84 66H70L92 88H8L30 66H16L38 42H26z" fill="#1c7a43"/><path d="M50 12L74 42H62L84 66H70L92 88H50z" fill="#14602f"/><path d="M50 1l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="#ffc62b"/><g fill="#e23b46"><circle cx="42" cy="46" r="4.5"/><circle cx="62" cy="62" r="4.5"/><circle cx="30" cy="80" r="4.5"/></g><g fill="#ffd23f"><circle cx="56" cy="38" r="4"/><circle cx="37" cy="64" r="4"/><circle cx="70" cy="80" r="4"/><circle cx="50" cy="77" r="4"/></g>'},
+ spook:{name:'Halloween',v:V('#3b1d5e','#ffe9cf','#573383','#ff9a3c','#2a1145','#c9460a'),c:['#ff9a3c','#12071f','#ff9a3c','#12071f'],
+  p:(c,i)=>i%2?`<path d="M0 12l-3-4-1 5q-9-7-15-2q5 1 5 7q5-3 8 1q3-2 6 3q3-5 6-3q3-4 8-1q0-6 5-7q-6-5-15 2l-1-5z" fill="${c}"/>`:`<path d="M-1 4h4v6h-4z" fill="#5fa83f"/><ellipse cy="19" rx="13" ry="10.5" fill="${c}"/><path d="M-7 17l3-4 3 4zM1 17l3-4 3 4zM-7 21h14q-7 7-14 0" fill="#3b1d5e"/>`,
+  art:'<path d="M46 22q-2-14 10-17l4 6q-7 2-5 12z" fill="#4f8f34"/><ellipse cx="50" cy="58" rx="44" ry="37" fill="#e8690b"/><ellipse cx="50" cy="58" rx="28" ry="37" fill="#f98a1f"/><ellipse cx="50" cy="58" rx="11" ry="37" fill="#ffa23f"/><path d="M24 52l11-15 11 15zM54 52l11-15 11 15zM45 62l5-8 5 8zM20 66q30 12 60 0q-8 21-30 21T20 66" fill="#35123f"/><path d="M36 71h8v7h-8zM56 71h8v7h-8zM46 84h8v-6h-8z" fill="#ffa23f"/>'},
+ egg:{name:'Easter',v:V('#f9c6dc','#4a1f45','#fde6f0','#4a1f45','#fff','#a83a7e'),c:['#7cc6e8','#ffe066','#b79bea','#8fd19e'],
+  p:c=>`<ellipse cy="17" rx="10.5" ry="13.5" fill="${c}"/><path d="M-10 17l5-4 5 4 5-4 5 4" stroke="#fff" stroke-width="3" fill="none"/>`,
+  art:'<ellipse cx="36" cy="24" rx="9" ry="24" fill="#efe6ea" transform="rotate(-8 36 24)"/><ellipse cx="64" cy="24" rx="9" ry="24" fill="#efe6ea" transform="rotate(8 64 24)"/><ellipse cx="36" cy="25" rx="4" ry="17" fill="#f6a6c6" transform="rotate(-8 36 25)"/><ellipse cx="64" cy="25" rx="4" ry="17" fill="#f6a6c6" transform="rotate(8 64 25)"/><circle cx="50" cy="66" r="31" fill="#efe6ea"/><circle cx="31" cy="73" r="6" fill="#f9c6dc"/><circle cx="69" cy="73" r="6" fill="#f9c6dc"/><circle cx="39" cy="60" r="4" fill="#4a1f45"/><circle cx="61" cy="60" r="4" fill="#4a1f45"/><path d="M45 69h10l-5 6z" fill="#e0608f"/><path d="M50 75v4q-5 6-10 1M50 79q5 6 10 1" fill="none" stroke="#4a1f45" stroke-width="2.5" stroke-linecap="round"/>'},
+ dad:{name:'Dad mode',v:V('#1f3a40','#f8e6c8','#355860','#f0a24b','#1f2a2e','#b5432a'),c:['#f0a24b','#e0674a','#f8e6c8','#6fb3a8'],
+  p:c=>`<path d="M-12 8q12-6 24 0q1 12-12 22q-13-10-12-22z" fill="${c}"/>`,
+  art:'<rect x="7" y="12" width="86" height="80" rx="8" fill="#3a2a24"/><rect x="13" y="18" width="74" height="15" rx="3" fill="#d9b173"/><g fill="#3a2a24"><circle cx="23" cy="25.500" r="4"/><circle cx="37" cy="25.500" r="4"/><circle cx="51" cy="25.500" r="4"/></g><circle cx="78" cy="25.500" r="3.500" fill="#e0402a"/><rect x="13" y="38" width="74" height="48" rx="3" fill="#8b6a4a"/><circle cx="50" cy="62" r="21" fill="#5d4330"/><circle cx="50" cy="62" r="14" fill="#45301f"/><circle cx="50" cy="62" r="5.500" fill="#8b6a4a"/><path d="M36 12q14-12 28 0" fill="none" stroke="#3a2a24" stroke-width="5"/>'}};
+let theme=store.get('theme','')||all().find(s=>s.id===store.get('song',''))?.theme||'bday';if(!THEMES[theme])theme='bday';
+function paintTheme(){const T=THEMES[theme],R=document.documentElement.style;for(const k in T.v)T.v[k]?R.setProperty('--'+k,T.v[k]):R.removeProperty('--'+k);
+ const line=theme==='xmas'?'#0a2e19':'currentColor',ink=theme==='bday'?'#7a5a00':T.v.ink;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="38"><path d="M0 2q30 8 60 0t60 0 60 0 60 0" fill="none" stroke="${line==='currentColor'?ink:line}" stroke-width="2"/>${T.c.map((c,i)=>`<g transform="translate(${30+i*60} 4)">${T.p(c,i)}</g>`).join('')}</svg>`;
+ $('garland').style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;$('art').innerHTML=T.art;$('theme').value=theme}
+$('theme').innerHTML=Object.entries(THEMES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('');
+$('theme').onchange=e=>{theme=e.target.value;store.set('theme',theme);paintTheme();setSong(all().find(s=>s.theme===theme).id)};
+
+/* ---------- Save what was played in Free play as a song ---------- */
+$('saver').onsubmit=e=>{e.preventDefault();const name=$('sname').value.trim()||'My song',N=freeN;if(N.length<3)return;
+ const gap=N.slice(1).map((n,j)=>n.t-N[j].t),med=[...gap].sort((x,y)=>x-y)[gap.length>>1]||500;
+ const n=N.map((o,j)=>{const q=(gap[j]??med*2)/med;return[o.m,q<.7?.5:q<1.5?1:q<3?2:4]});
+ const o={id:'my'+Date.now(),name,theme,bpm:Math.round(Math.max(50,Math.min(140,60000/med))),n};
+ mine=[...mine,o];store.set('mine',mine);$('sname').value='';$('sname').blur();setSong(o.id)};
+$('del').onclick=()=>{if($('del').textContent==='Delete song'){$('del').textContent='Tap again to delete';return}
+ mine=mine.filter(o=>o.id!==song.id);store.set('mine',mine);setSong(all().find(s=>s.theme===theme).id)};
 $('songs').onclick=e=>{const v=e.target.dataset.v;if(v)setSong(v)};
 $('help').onclick=e=>{const v=e.target.dataset.v;if(v)setHelp(v)};
 $('part').onchange=setPart;$('listen').onclick=listen;$('again').onclick=restart;
@@ -292,7 +357,7 @@ $('scr').onclick=e=>{const g=e.target.closest('g.n');if(!g||!song.notes||playing
 const press=k=>{const m=+k.dataset.m;if(playing)return;tone(m);hit(m,'touch')};
 $('keys').addEventListener('pointerdown',e=>{const k=e.target.closest('.k');if(k){e.preventDefault();press(k)}});
 $('keys').addEventListener('click',e=>{if(e.detail===0){const k=e.target.closest('.k');if(k)press(k)}});
-buildKeys();seg('help',HELP,help);setSong(store.get('song','bday'));
+buildKeys();seg('help',HELP,help);paintTheme();setSong(store.get('song','bday'));
 const ro=new ResizeObserver(()=>draw());ro.observe($('scr'));
 document.fonts?.ready.then(()=>draw());
 }
