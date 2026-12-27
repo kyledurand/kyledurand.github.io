@@ -55,6 +55,7 @@ select{padding:0 12px}
   <button id="listen">Hear it</button>
   <button id="again">Start over</button>
   <label id="whol">Birthday name <input id="who" maxlength="14" autocomplete="off" placeholder="friend"></label>
+  <select id="sens" aria-label="Microphone sensitivity"><option value="1">Mic: normal</option><option value="4">Mic: high</option><option value="12">Mic: very high</option></select>
   <label><input type="checkbox" id="oct"> Any octave counts</label>
 </div>
 <div id="note" role="status" hidden></div>
@@ -234,31 +235,31 @@ function listen(){if(playing){stop();i=a;render();return}
   const n=notes[i],d=n.b*60/song.bpm;tone(n.m,d*.85);flash(n.m,'good',d*800);render();pT=setTimeout(()=>{i++;step()},d*1000)};step()}
 
 /* ---------- Microphone: YIN pitch detection plus attack detection, so repeated notes count ---------- */
-function yin(b,sr,out){const lo=Math.floor(sr/1200),hi=Math.min(Math.ceil(sr/120),b.length>>1),W=b.length-hi;let run=0,best=-1,bv=1;
+function yin(b,sr,out,lim=.14){const lo=Math.floor(sr/1200),hi=Math.min(Math.ceil(sr/120),b.length>>1),W=b.length-hi;let run=0,best=-1,bv=1;
  out[0]=1;for(let t=1;t<=hi;t++){let s=0;for(let k=0;k<W;k++){const d=b[k]-b[k+t];s+=d*d}run+=s;out[t]=run?s*t/run:1}
- for(let t=lo;t<hi;t++)if(out[t]<.14){while(t+1<hi&&out[t+1]<out[t])t++;best=t;bv=out[t];break}
+ for(let t=lo;t<hi;t++)if(out[t]<lim){while(t+1<hi&&out[t+1]<out[t])t++;best=t;bv=out[t];break}
  if(best<2)return null;
  const p=out[best-1],q=out[best],r=out[best+1],den=p-2*q+r,t=best+(den?(p-r)/(2*den):0);
  return{f:sr/t,c:1-bv}}
 class Ear{
- constructor(sr,cb){Object.assign(this,{sr,cb,h:[],g:[],floor:.002,armed:false,at:-1e9,cur:0,run:0,last:0,peak:0,o:new Float32Array(2048)})}
+ constructor(sr,cb){Object.assign(this,{sr,cb,h:[],g:[],sens:1,floor:.0005,armed:false,at:-1e9,cur:0,run:0,last:0,peak:0,o:new Float32Array(2048)})}
  push(b,t){let s=0,u=0;for(let k=b.length-1024;k<b.length;k++){s+=b[k]*b[k];if(k>=b.length-768){const e=b[k]-2*b[k-6]+b[k-12];u+=e*e}}
   const v=Math.sqrt(s/1024),hf=Math.sqrt(u/768); // hf: brightness, which jumps when a key is struck again
-  this.floor=v<this.floor?this.floor*.9+v*.1:Math.min(.01,this.floor*1.0015);
-  const gate=Math.max(.0035,this.floor*2.5),mn=Math.min(...this.h,1),mh=Math.min(...this.g,1);this.h.push(v);this.g.push(hf);if(this.h.length>8){this.h.shift();this.g.shift()}
+  this.floor=v<this.floor?this.floor*.9+v*.1:Math.min(.004,this.floor*1.0005);
+  const gate=Math.max(.0035/this.sens,this.floor*(this.sens>1?1.8:2.5)),mn=Math.min(...this.h,1),mh=Math.min(...this.g,1);this.h.push(v);this.g.push(hf);if(this.h.length>8){this.h.shift();this.g.shift()}
   this.level=v;
   if(v<gate){this.run=0;if(v<gate*.6)this.last=0;this.peak*=.95;return}
   if(t-this.at<70){this.h=[v];this.g=[hf]}
   else if(v>mn*1.6||hf>mh*1.4&&hf>gate*.5){this.armed=true;this.at=t;this.run=0;this.peak=v;this.h=[v];this.g=[hf]}
   this.peak=Math.max(this.peak*.995,v);
   if(t-this.at<55)return;
-  const p=yin(b,this.sr,this.o);if(!p){this.run=0;return}
+  const p=yin(b,this.sr,this.o,this.sens>1?.2:.14);if(!p){this.run=0;return}
   const x=69+12*Math.log2(p.f/440),m=Math.round(x);
   if(Math.abs(x-m)>.38||m<48||m>88){this.run=0;return}
   this.run=m===this.cur?this.run+1:1;this.cur=m;
   if(this.armed?this.run>=3:this.run>=5&&m!==this.last&&v>this.peak*.3){this.armed=false;this.last=m;this.cb(m)}}}
 window.Ear=Ear;
-let stream=null,raf=0,src,wake;
+let stream=null,raf=0,src,wake,sens=store.get('sens',4);
 const tell=t=>{$('note').textContent=t;$('note').hidden=!t;requestAnimationFrame(()=>draw())};
 function micOff(){cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());src?.disconnect();stream=null;wake?.release?.().catch(()=>{});wake=null;$('mict').textContent='Turn on microphone';$('mic').querySelector('i').hidden=true}
 async function micOn(){tell('');audio();
@@ -269,7 +270,7 @@ async function micOn(){tell('');audio();
  const c=audio(),an=c.createAnalyser();an.fftSize=2048;src=c.createMediaStreamSource(stream);src.connect(an);
  const b=new Float32Array(2048),ear=new Ear(c.sampleRate,m=>{if(performance.now()>quiet&&!playing)hit(m,'mic')}),mt=$('mic').querySelector('b');
  $('mict').textContent='Listening';$('mic').querySelector('i').hidden=false;stream.getTracks()[0].onended=micOff;
- const loop=()=>{raf=requestAnimationFrame(loop);an.getFloatTimeDomainData(b);ear.push(b,performance.now());mt.style.transform=`scaleX(${Math.min(1,Math.sqrt(ear.level)*2.2)})`};loop()}
+ const loop=()=>{raf=requestAnimationFrame(loop);ear.sens=sens;an.getFloatTimeDomainData(b);ear.push(b,performance.now());mt.style.transform=`scaleX(${Math.min(1,Math.sqrt(ear.level*sens)*2.2)})`};loop()}
 $('mic').onclick=()=>stream?micOff():micOn();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing){stop();i=a;render()}if(stream)micOff()}});
 
@@ -285,6 +286,7 @@ $('songs').onclick=e=>{const v=e.target.dataset.v;if(v)setSong(v)};
 $('help').onclick=e=>{const v=e.target.dataset.v;if(v)setHelp(v)};
 $('part').onchange=setPart;$('listen').onclick=listen;$('again').onclick=restart;
 $('oct').checked=anyOct;$('oct').onchange=e=>{anyOct=e.target.checked;store.set('oct',anyOct)};
+$('sens').value=sens;$('sens').onchange=e=>{sens=+e.target.value;store.set('sens',sens)};
 $('who').value=store.get('who','');$('who').oninput=e=>{store.set('who',e.target.value.trim());draw()};
 $('scr').onclick=e=>{const g=e.target.closest('g.n');if(!g||!song.notes||playing)return;const j=+g.dataset.j;if(j>=a&&j<=z){i=j;ghost=null;hint=false;msg='';render()}};
 const press=k=>{const m=+k.dataset.m;if(playing)return;tone(m);hit(m,'touch')};
