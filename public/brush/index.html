@@ -36,9 +36,10 @@ h1{margin:0;font-size:clamp(32px,8vmin,52px);line-height:1.05;text-align:center}
 .night #head{color:#fff}
 .ic{position:absolute;z-index:4;top:max(14px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center}
 .ic svg{width:26px;fill:none;stroke:var(--ink);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
-#snd{right:14px}#back{left:14px}#snd.off .w{display:none}#snd:not(.off) .x{display:none}
+#snd{right:14px}#back,#play{left:14px}#snd.off .w{display:none}#snd:not(.off) .x{display:none}
 </style>
 <button class="ic" id="back" aria-label="Back to the start" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<a class="ic" id="play" href="../friends/" aria-label="Play with the friends in the meadow"><svg viewBox="0 0 24 24" style="fill:#c93f4f;stroke:none"><ellipse cx="12" cy="16" rx="5.500" ry="4.600"/><ellipse cx="4.800" cy="11" rx="2.200" ry="2.900"/><ellipse cx="9.200" cy="6.300" rx="2.300" ry="3.100"/><ellipse cx="14.800" cy="6.300" rx="2.300" ry="3.100"/><ellipse cx="19.200" cy="11" rx="2.200" ry="2.900"/></svg></a>
 <div id="head"><h1 id="ttl" role="status">Who wants to brush?</h1></div>
 <button class="ic" id="snd" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z" fill="#3a2b45"/><path class="w" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="x" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
 
@@ -59,9 +60,10 @@ h1{margin:0;font-size:clamp(32px,8vmin,52px);line-height:1.05;text-align:center}
 .joy .all{animation:hop .5s ease-out infinite}@keyframes hop{0%,100%{transform:none}50%{transform:translateY(-16px)}}
 .brush .mc{display:none}.brush .bm{display:inline}
 .brush .head{animation:nod 1.200s ease-in-out infinite}@keyframes nod{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
-.tt,.tb{fill:#ffeeb8;transition:fill 1s}.c1 .tt,.c2 .tt,.c2 .tb{fill:#fff}
+.tt,.tb{fill:#fff3cc;transition:fill 1s}.c1 .tt,.c2 .tt,.c2 .tb,.c3 :is(.tt,.tb){fill:#fff}
 .at{transform:translate(150px,calc(var(--y) + var(--d,12px)));transition:transform .8s}
-.s0{--d:20px}.s1{--d:38px}.s2 .at{transform:translate(124px,calc(var(--y) + 26px))}.s3{--d:28px}
+.sp1,.sp2{opacity:0;transition:opacity .6s}.c1 .sp1,:is(.c2,.c3) :is(.sp1,.sp2){opacity:1}.tw{fill:#fff;stroke:#ffd23f;stroke-width:1.500;animation:tw 1.400s ease-in-out infinite}@keyframes tw{50%{transform:scale(.45)}}
+.s0{--d:22px}.s1{--d:42px}.s2 .at{transform:translate(128px,calc(var(--y) + 30px))}.s3{--d:32px}
 .scrub{animation:sc .5s ease-in-out infinite alternate}@keyframes sc{from{transform:translateX(-17px)}to{transform:translateX(17px)}}
 .s2 .scrub{animation-name:sc2}@keyframes sc2{from{transform:translate(-8px,-7px)}to{transform:translate(9px,7px)}}
 .paused .scrub,.paused .head{animation-play-state:paused}
@@ -102,12 +104,14 @@ const eyes=(iris,y=124,dx=36)=>{const l=150-dx,r=150+dx,a=(d,w)=>`<path d="M${l-
  return `<g class="eo">${e(l)}${e(r)}</g><g class="eh">${a(-17,6)}</g><g class="ec">${a(12,5)}</g><g fill="#ff8fa3" opacity=".55"><ellipse cx="${l-16}" cy="${y+27}" rx="13" ry="8"/><ellipse cx="${r+16}" cy="${y+27}" rx="13" ry="8"/></g>`};
 /* a wide-open smile with two rows of teeth, foam and a brush */
 const MUZ={161:'#fff0d9',160:'#fff',164:'#ffc9d6'},PAW={161:'#e5a25c',160:'#a9abcd',164:'#f5b83d'},BR={161:'#e5484d',160:'#22a6a1',164:'#a06cd5'};
-const mouth=(y,t='')=>{const k='m'+y,T=y+3,d=`M112 ${T}Q150 ${T-5} 188 ${T}C188 ${T+28} 172 ${T+40} 150 ${T+40}S112 ${T+28} 112 ${T}Z`;
- const row=(yy,h,n,w,c)=>`<g class="${c}">${Array.from({length:n},(_,i)=>`<rect x="${150-n*w/2+i*w+.6}" y="${yy}" width="${w-1.2}" height="${h}" rx="3.500"/>`).join('')}</g>`;
+const mouth=(y,t='')=>{const T=y+4,d=`M121 ${T}Q150 ${T+7} 179 ${T}C181 ${T+22} 168 ${T+37} 150 ${T+37}S119 ${T+22} 121 ${T}Z`,k='m'+y;
+ const tw=(x,yy)=>`<path class="tw" style="transform-origin:${x}px ${yy}px" d="M${x} ${yy-9}Q${x+1.500} ${yy-1.500} ${x+9} ${yy}Q${x+1.500} ${yy+1.500} ${x} ${yy+9}Q${x-1.500} ${yy+1.500} ${x-9} ${yy}Q${x-1.500} ${yy-1.500} ${x} ${yy-9}Z"/>`;
  return `<g class="mc">${t}<path d="M134 ${y}q8 11 16 0 8 11 16 0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>
- <g class="bm"><ellipse cx="150" cy="${T+20}" rx="52" ry="28" fill="${MUZ[y]}"/><clipPath id="${k}"><path d="${d}"/></clipPath><g clip-path="url(#${k})"><path d="${d}" fill="#7a2740"/><ellipse cx="150" cy="${T+36}" rx="24" ry="13" fill="#ff8fa3"/>${row(T-4,15,7,11,'tt')}${row(T+26,16,6,10,'tb')}</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="3.500"/>
- <g class="foam" fill="#fff" stroke="#bfe6f3" stroke-width="1.500">${[[112,10,9],[188,12,8],[120,26,11],[180,28,10],[135,40,10],[165,40,11],[150,45,9],[104,20,7],[196,22,7],[126,-1,6],[175,-1,6],[150,37,7]].map(([x,o,q],i)=>`<circle class="f${i%4}" cx="${x}" cy="${T+o}" r="${q}"/>`).join('')}</g>
- <g class="at" style="--y:${T}px"><g class="scrub"><g transform="rotate(16)"><path d="M18 1H150" stroke="${BR[y]}" stroke-width="12" stroke-linecap="round"/><path d="M60-1H140" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/><rect x="-22" y="-5" width="48" height="12" rx="6" fill="${BR[y]}"/><path d="M-16-15h34v11h-34z" fill="#5cc8e8"/><path d="M-9-15v11M-1-15v11M7-15v11" stroke="#fff" stroke-width="3"/><ellipse cx="122" cy="3" rx="22" ry="17" fill="${PAW[y]}"/><path d="M114-8v10M124-9v10" stroke="#3a2b4544" stroke-width="3" stroke-linecap="round"/></g></g></g></g>`};
+ <g class="bm"><ellipse cx="150" cy="${T+18}" rx="43" ry="27" fill="${MUZ[y]}"/><clipPath id="${k}"><path d="${d}"/></clipPath><path d="${d}" fill="#a83a5e"/><g clip-path="url(#${k})"><ellipse cx="150" cy="${T+35}" rx="23" ry="15" fill="#ff9fb4"/><g class="tb"><rect x="139.500" y="${T+27}" width="10" height="14" rx="4.500"/><rect x="150.500" y="${T+27}" width="10" height="14" rx="4.500"/></g></g>
+ <g class="tt"><path d="M136 ${T+2.5}Q143 ${T+4} 149.300 ${T+4}V${T+12}Q149 ${T+18} 142.500 ${T+18}T136 ${T+11}ZM150.700 ${T+4}Q157 ${T+4} 164 ${T+2.5}V${T+11}Q164 ${T+18} 157.500 ${T+18}T150.700 ${T+12}Z"/></g><path d="M121 ${T}Q150 ${T+7} 179 ${T}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+ <g class="sp1">${tw(132,T+9)}${tw(169,T+4)}</g><g class="sp2">${tw(167,T+30)}</g>
+ <g class="foam" fill="#fff" stroke="#bfe6f3" stroke-width="1.500">${[[118,8,8],[183,10,8],[124,24,10],[174,26,9],[138,38,9],[162,38,10],[150,42,8],[112,18,6],[188,20,6],[128,34,7],[172,-3,5],[150,35,6]].map(([x,o,q],i)=>`<circle class="f${i%4}" cx="${x}" cy="${T+o}" r="${q}"/>`).join('')}</g>
+ <g class="at" style="--y:${T}px"><g class="scrub"><g transform="rotate(16) scale(.86)"><path d="M18 1H150" stroke="${BR[y]}" stroke-width="13" stroke-linecap="round"/><path d="M60-1H140" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/><rect x="-22" y="-5" width="48" height="13" rx="6.500" fill="${BR[y]}"/><rect x="-16" y="-16" width="34" height="13" rx="4" fill="#5cc8e8"/><path d="M-8-14v9M1-14v9M10-14v9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="118" cy="3" rx="23" ry="18" fill="${PAW[y]}"/><path d="M110-8v9M120-9v9" stroke="#3a2b4544" stroke-width="3" stroke-linecap="round"/></g></g></g></g>`};
 const hat=(y,s,c,d)=>`<g class="o1" transform="translate(150 ${y}) scale(${s})"><path d="M-46 0C-46-62 46-62 46 0Z" fill="${c}"/><path d="M14-44C36-34 46-20 46 0H24C28-18 24-34 14-44Z" fill="${d}"/><path d="M-72 8C-60-12 60-12 72 8 50 20-50 20-72 8Z" fill="${c}"/><path d="M-72 8C-40 14 40 14 72 8 50 20-50 20-72 8Z" fill="${d}"/></g>`;
 const beanie=(y,s,c,d)=>`<g class="o2" transform="translate(150 ${y}) scale(${s})"><circle cy="-56" r="15" fill="#fff"/><path d="M-50 0C-50-64 50-64 50 0Z" fill="${c}"/><path d="M-22-40V0M0-47V0M22-40V0" stroke="${d}" stroke-width="5"/><rect x="-56" y="-12" width="112" height="24" rx="12" fill="#fff"/></g>`;
 const scarf=(c,d)=>`<g class="o2"><path d="M172 205l26 58-26 8-20-58Z" fill="${d}"/><path d="M92 192C115 214 185 214 208 192 218 204 212 218 200 222 170 232 130 232 100 222 88 218 82 204 92 192Z" fill="${c}"/><path d="M120 207l-3 20M150 211v20M180 207l3 20" stroke="${d}" stroke-width="6"/></g>`;
@@ -201,8 +205,8 @@ const only=n=>[0,1,2].forEach(i=>$('p'+i).hidden=i!==n);
 const cls=c=>$('star').className='fr '+c;
 const lockOn=async()=>{try{wake=await navigator.wakeLock.request('screen')}catch(e){}},lockOff=()=>{try{wake?.release()}catch(e){}wake=null};
 const timers=new Set(),wait=(f,ms)=>{const t=setTimeout(()=>{timers.delete(t);f()},ms);timers.add(t)};
-const home=()=>{st=null;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers.clear();hush();lockOff();B.classList.remove('night');$('star').hidden=true;$('star').innerHTML='';$('who').hidden=false;$('back').hidden=true;only(0);jar('jar0');$('ttl').textContent='Who wants to brush?'};
-const begin=who=>{$('who').hidden=true;$('back').hidden=false;$('star').hidden=false;
+const home=()=>{st=null;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers.clear();hush();lockOff();B.classList.remove('night');$('star').hidden=true;$('star').innerHTML='';$('who').hidden=false;$('back').hidden=true;$('play').hidden=false;only(0);jar('jar0');$('ttl').textContent='Who wants to brush?'};
+const begin=who=>{$('who').hidden=true;$('back').hidden=false;$('play').hidden=true;$('star').hidden=false;
  /* the chooser holds the same drawing, so give this copy its own clip ids */
  $('star').innerHTML=ART[who].replace(/id="m(\d+)"/g,'id="b$1"').replace(/url\(#m/g,'url(#b');
  cls('joy');only(1);$('pp').textContent='Pause';$('ttl').textContent='Ready?';say(`${NAMES[who]} will brush with you! Ready?`);lockOn();

@@ -2,7 +2,7 @@
   "name": "Shelf friends",
   "short_name": "Friends",
   "start_url": "./",
-  "scope": "./",
+  "scope": "../",
   "display": "standalone",
   "background_color": "#58bff0",
   "theme_color": "#58bff0",

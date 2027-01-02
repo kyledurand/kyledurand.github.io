@@ -2,7 +2,7 @@
   "name": "Brush time friends",
   "short_name": "Brush",
   "start_url": "./",
-  "scope": "./",
+  "scope": "../",
   "display": "standalone",
   "background_color": "#a6e6e2",
   "theme_color": "#8fdcd8",
