@@ -58,9 +58,6 @@ h1.off{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 .night #wx{opacity:0;pointer-events:none}
 .rays{transform-origin:50px 50px;animation:spin 40s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .night #moon svg{animation:glow 4s ease-in-out infinite}@keyframes glow{50%{transform:scale(1.06)}}
-#teeth{width:clamp(70px,16vmin,112px);top:max(24px,env(safe-area-inset-top));right:calc(clamp(84px,20vmin,140px) + 30px);border-radius:50%;background:#fff;box-shadow:0 5px 0 #0002}
-#teeth svg{width:72%;height:72%;margin:14%}
-@media(max-aspect-ratio:1/1){#teeth{right:20px;top:calc(clamp(84px,20vmin,140px) + 84px)}}
 #gear{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;margin-left:-24px;width:48px;height:48px;opacity:.5;z-index:3}
 #gear svg{width:22px;transition:transform 1s}#gear.hold svg{transform:scale(1.9) rotate(72deg)}
 </style>
@@ -69,7 +66,6 @@ h1.off{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 <svg class="w1" viewBox="0 0 100 100"><path d="M24 70a20 20 0 0 1 1-40 26 26 0 0 1 49 4 18 18 0 0 1 2 36Z" fill="#f4f8fb"/><path d="M24 70a20 20 0 0 1-18-14c20 8 60 8 88-4a18 18 0 0 1-18 18Z" fill="#cbdbe6"/><path d="M38 46v1M60 46v1M43 55q6 5 12 0" fill="none" stroke="#41566b" stroke-width="5" stroke-linecap="round"/><path d="M30 80l-4 11M50 80l-4 11M70 80l-4 11" stroke="#3b8fd6" stroke-width="6" stroke-linecap="round"/></svg>
 <svg class="w2" viewBox="0 0 100 100"><path d="M24 70a20 20 0 0 1 1-40 26 26 0 0 1 49 4 18 18 0 0 1 2 36Z" fill="#fff"/><path d="M24 70a20 20 0 0 1-18-14c20 8 60 8 88-4a18 18 0 0 1-18 18Z" fill="#d9e1f5"/><path d="M38 46v1M60 46v1M43 55q6 5 12 0" fill="none" stroke="#5a6591" stroke-width="5" stroke-linecap="round"/><g fill="#fff" stroke="#9db2e2" stroke-width="2"><circle cx="28" cy="84" r="5"/><circle cx="50" cy="90" r="5"/><circle cx="72" cy="84" r="5"/></g></svg>
 </button>
-<a class="sky" id="teeth" href="../brush/" aria-label="Go and brush teeth"><svg viewBox="0 0 100 100"><path d="M34 62L86 14" stroke="#e5484d" stroke-width="13" stroke-linecap="round"/><path d="M58 37L84 13" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".6"/><path d="M12 84L42 56" stroke="#e5484d" stroke-width="15" stroke-linecap="round"/><path d="M3 70L27 48 36 58 12 80Z" fill="#5cc8e8"/><path d="M9 68l7 8M17 61l7 8M25 54l6 7" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/><g fill="#dff5fb" stroke="#5cc8e8" stroke-width="2.500"><circle cx="17" cy="38" r="9"/><circle cx="35" cy="25" r="6"/><circle cx="6" cy="22" r="4"/></g></svg></a>
 <button id="gear" aria-label="Grown-up settings, press and hold"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 1l3.200 7 7.800.8-5.800 5.200 1.700 7.600L12 17.700 5.100 21.600 6.800 14 1 8.800 8.800 8Z"/></svg></button>
 <button class="sky" id="moon" aria-label="Bedtime or wake up"><svg viewBox="0 0 100 100"><path d="M64 10a41 41 0 1 0 26 58A34 34 0 0 1 64 10Z" fill="#fff6d6"/><path d="M34 52q5 5 10 0M39 70q7 5 13-1" fill="none" stroke="#9c7fb8" stroke-width="3.500" stroke-linecap="round"/></svg></button>
 
@@ -124,6 +120,7 @@ h1.off{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 <div id="tray"></div>
 
 <style>
+dialog a:focus-visible{outline-color:#6a4c93}
 dialog{border:0;border-radius:28px;padding:24px;width:min(420px,calc(100vw - 32px));max-height:calc(100% - 24px);overflow:auto;background:#fff8f0;color:#3a2b45;touch-action:auto}
 dialog::backdrop{background:#1d1b4f99}
 dialog h2{margin:0 0 12px;font-size:28px;line-height:1.1}
@@ -136,13 +133,17 @@ dialog fieldset{border:0;padding:0;margin:0 0 16px}legend,.row{font-weight:700}
 .row input[type=checkbox]{width:28px;height:28px;accent-color:#6a4c93}
 .row input[type=time]{font:inherit;font-size:16px;min-height:44px;border:2px solid #e2cfda;border-radius:12px;padding:0 10px;background:#fff;color:inherit}
 dialog p{margin:0 0 10px;font-size:15px}
+#teeth{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border-radius:16px;background:#bfeeea;color:inherit;font-weight:700;text-decoration:none;margin:0 0 14px}#teeth svg{width:30px}
+.four{grid-template-columns:repeat(4,1fr)}
 #test{width:100%;min-height:46px;border-radius:14px;border:2px solid #6a4c93;font-weight:700;margin:10px 0 6px}#snd:empty{display:none}
 #done{width:100%;min-height:50px;border-radius:16px;background:#c93f4f;color:#fff;font-weight:700;margin-top:8px}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">For grown-ups</h2>
+<a id="teeth" href="../brush/"><svg viewBox="0 0 100 100"><path d="M34 62L86 14" stroke="#e5484d" stroke-width="13" stroke-linecap="round"/><path d="M58 37L84 13" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".6"/><path d="M12 84L42 56" stroke="#e5484d" stroke-width="15" stroke-linecap="round"/><path d="M3 70L27 48 36 58 12 80Z" fill="#5cc8e8"/><path d="M9 68l7 8M17 61l7 8M25 54l6 7" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/><g fill="#dff5fb" stroke="#5cc8e8" stroke-width="2.500"><circle cx="17" cy="38" r="9"/><circle cx="35" cy="25" r="6"/><circle cx="6" cy="22" r="4"/></g></svg>Go and brush teeth</a>
 <fieldset><legend>Sound</legend><div class="seg"><label><input type="radio" name="vol" id="v0" value="0"><span>Off</span></label><label><input type="radio" name="vol" id="v1" value="0.35"><span>Soft</span></label><label><input type="radio" name="vol" id="v2" value="1"><span>Loud</span></label></div><button type="button" id="test">Test the sound</button><p id="snd" role="status"></p></fieldset>
 <label class="row">Calm mode for dinner<input type="checkbox" id="calm"></label><p>Smaller reactions, no hopping, no sound, no counting requests.</p>
 <label class="row">Say words out loud<input type="checkbox" id="talk"></label>
+<fieldset><legend>Voice</legend><div class="seg four" id="vs"></div></fieldset>
 <fieldset><legend>Count up to</legend><div class="seg"><label><input type="radio" name="max" id="m3" value="3"><span>3</span></label><label><input type="radio" name="max" id="m5" value="5"><span>5</span></label><label><input type="radio" name="max" id="m10" value="10"><span>10</span></label></div></fieldset>
 <label class="row">Sleep and wake by the clock<input type="checkbox" id="clock"></label>
 <label class="row">Bedtime<input type="time" id="bed"></label><label class="row">Wake up<input type="time" id="wake"></label>
@@ -249,11 +250,21 @@ const burst=(id,n,x,y)=>{if(x==null)[x,y]=mid(id,.35);if(cfg.calm)n=Math.ceil(n/
 /* ---------- words: shown big, and spoken where the device has a voice ---------- */
 const NUM=['','one','two','three','four','five','six','seven','eight','nine','ten'],WORD={bone:'bone',fish:'fish',carrot:'carrot',berry:'strawberry'},MANY={bone:'bones',fish:'fish',carrot:'carrots',berry:'strawberries'};
 const qty=(n,k)=>NUM[n]+' '+(n===1?WORD:MANY)[k];
-const synth=window.speechSynthesis;let voice,sayT,wordT,lastWord=0;
-const voices=()=>{try{const v=synth.getVoices().filter(v=>/^en/i.test(v.lang));voice=['Samantha','Ava','Allison','Google US English','Aria','Jenny'].map(n=>v.find(x=>x.name.includes(n))).find(Boolean)||v.find(x=>/CA|US/.test(x.lang))||v[0]}catch(e){}};
-voices();synth?.addEventListener?.('voiceschanged',voices);
-const say=(t,wait=40)=>{clearTimeout(sayT);if(!synth||!cfg.talk||cfg.calm||!+cfg.vol)return;try{synth.cancel()}catch(e){}
- sayT=setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?.lang||'en-US';u.rate=.85;u.pitch=1.15;u.volume=cfg.vol<1?.7:1;synth.speak(u)}catch(e){}},wait)};
+let wordT,lastWord=0;
+/* ---------- voices: recorded lines, one sound file per voice plus a list of where each line sits in it ---------- */
+const VOICES={heart:'Heart',bella:'Bella',emma:'Emma',michael:'Michael'},VK='friends-voice';
+let who0='heart';try{const v=localStorage.getItem(VK);if(VOICES[v])who0=v}catch(e){}
+const bank={};
+const load=v=>bank[v]??=Promise.all([fetch(`voice/${v}.json`).then(r=>r.ok?r.json():Promise.reject()),fetch(`voice/${v}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,n)=>new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000).decodeAudioData(b,y,n)))]).then(([at,buf])=>bank[v+'!']={at,buf}).catch(()=>{delete bank[v]});
+load(who0);
+const setVoice=v=>{who0=v;try{localStorage.setItem(VK,v)}catch(e){}return load(v)};
+/* only if the recordings can't load: the device's own voice */
+const synth=window.speechSynthesis;let sayT,talking;
+const hush=()=>{clearTimeout(sayT);try{talking?.stop()}catch(e){}talking=null;try{synth?.cancel()}catch(e){}};
+const speakNow=(t,vol)=>{const b=bank[who0+'!'],c=b?.at[t.toLowerCase()];
+ if(b&&c&&ac){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b.buf;g.gain.value=vol;s.connect(g);g.connect(ac.destination);s.start(0,Math.max(0,c[0]-.04),c[1]+.12);talking=s;return}
+ try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;u.volume=Math.min(1,vol);synth.speak(u)}catch(e){}};
+const say=(t,wait=40)=>{hush();if(!cfg.talk||cfg.calm||!+cfg.vol)return;sayT=setTimeout(()=>speakNow(t,cfg.vol<1?.55:1),wait)};
 const show=(t,n)=>{clearTimeout(wordT);const b=document.createElement('b');if(n){const i=document.createElement('i');i.textContent=n;b.append(i)}b.append(t);$('word').replaceChildren(b);wordT=setTimeout(()=>$('word').replaceChildren(),2400)};
 const name=(t,wait)=>{const n=Date.now();show(t);if(n-lastWord>1800){lastWord=n;say(t,wait)}};
 
@@ -321,9 +332,10 @@ let h;const g=$('gear'),openP=()=>{g.classList.remove('hold');$('dlg').showModal
 g.addEventListener('pointerdown',()=>{g.classList.add('hold');h=setTimeout(openP,1000)});
 for(const e of['pointerup','pointerleave','pointercancel'])g.addEventListener(e,()=>{clearTimeout(h);g.classList.remove('hold')});
 g.addEventListener('click',v=>{if(v.detail===0)openP()});
-const sync=()=>{document.querySelectorAll('[name=vol]').forEach(r=>r.checked=+r.value===+cfg.vol);document.querySelectorAll('[name=max]').forEach(r=>r.checked=+r.value===+cfg.max);$('talk').checked=cfg.talk;$('calm').checked=cfg.calm;$('clock').checked=cfg.clock;$('bed').value=cfg.bed;$('wake').value=cfg.wake;B.classList.toggle('calm',cfg.calm)};
-$('dlg').addEventListener('change',e=>{const t=e.target;if(t.name==='vol')cfg.vol=+t.value;else if(t.name==='max'){cfg.max=+t.value;endAsk();later(3000)}else if(t.type==='checkbox')cfg[t.id]=t.checked;else if(t.value){cfg[t.id]=t.value;want=null}if(t.id==='calm'&&t.checked)endAsk(),later(8000);save();sync();unlock();tick()});
-$('test').onclick=()=>{unlock();if(ac)SAY.puppy();say('puppy',700);$('snd').textContent='Checking...';setTimeout(()=>{$('snd').textContent=(cfg.calm?'Calm mode is on, so sound is off.':!+cfg.vol?'Sound is set to Off.':!ac||ac.state!=='running'?'This browser is blocking sound here. Try opening the page in Safari or Chrome.':'The app is playing a bark now. If you heard nothing, check the device volume, the mute switch and which speaker is selected.')+(voice||!cfg.talk?'':' There is no talking voice on this device, so words will show but not be spoken.')},500)};
+$('vs').innerHTML=Object.entries(VOICES).map(([k,n])=>`<label><input type="radio" name="vo" id="vo-${k}" value="${k}"><span>${n}</span></label>`).join('');
+const sync=()=>{document.querySelectorAll('[name=vo]').forEach(r=>r.checked=r.value===who0);document.querySelectorAll('[name=vol]').forEach(r=>r.checked=+r.value===+cfg.vol);document.querySelectorAll('[name=max]').forEach(r=>r.checked=+r.value===+cfg.max);$('talk').checked=cfg.talk;$('calm').checked=cfg.calm;$('clock').checked=cfg.clock;$('bed').value=cfg.bed;$('wake').value=cfg.wake;B.classList.toggle('calm',cfg.calm)};
+$('dlg').addEventListener('change',e=>{const t=e.target;if(t.name==='vol')cfg.vol=+t.value;else if(t.name==='vo'){const v=t.value;setVoice(v).then(()=>{if(who0===v)say('Puppy wants three carrots')})}else if(t.name==='max'){cfg.max=+t.value;endAsk();later(3000)}else if(t.type==='checkbox')cfg[t.id]=t.checked;else if(t.value){cfg[t.id]=t.value;want=null}if(t.id==='calm'&&t.checked)endAsk(),later(8000);save();sync();unlock();tick()});
+$('test').onclick=()=>{unlock();if(ac)SAY.puppy();say('Good morning',700);$('snd').textContent='Checking...';setTimeout(()=>{$('snd').textContent=(cfg.calm?'Calm mode is on, so sound is off.':!+cfg.vol?'Sound is set to Off.':!ac||ac.state!=='running'?'This browser is blocking sound here. Try opening the page in Safari or Chrome.':'The app is playing a bark now. If you heard nothing, check the device volume, the mute switch and which speaker is selected.')},500)};
 $('done').onclick=()=>$('dlg').close();
 addEventListener('contextmenu',e=>e.preventDefault());
 
